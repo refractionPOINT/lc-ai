@@ -96,8 +96,7 @@ Create an API key named `limacharlie-maintainer` with:
 | `ext.request` | Invoke extensions |
 | `output.list` | Audit output configurations |
 | `audit.get` | Review audit logs for hygiene |
-| `integrity.list` | Check integrity monitoring rules |
-| `exfil.list` | Check exfil prevention rules |
+| `ext.conf.get` | Read the ext-integrity and ext-exfil configs (integrity and exfil rules) |
 | `org_notes.*` | Read and write org notes |
 | `sop.get` | Read SOUL.md and other SOPs |
 | `sop.get.mtd` | Read SOP metadata |

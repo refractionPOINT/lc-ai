@@ -268,10 +268,12 @@ hives:
              limacharlie audit list --limit 50 --oid <oid> --output yaml
              ```
 
-          4. **Check integrity rules** and **exfil rules** if they exist:
+          4. **Check integrity rules** and **exfil rules** if they exist (they are the
+             `ext-integrity` and `ext-exfil` extension configs; skip one whose extension
+             is not subscribed; a not-found answer means no rules are configured, not an error):
              ```bash
-             limacharlie integrity list --oid <oid> --output yaml
-             limacharlie exfil list --oid <oid> --output yaml
+             limacharlie extension config-get --name ext-integrity --oid <oid> --output yaml
+             limacharlie extension config-get --name ext-exfil --oid <oid> --output yaml
              ```
 
           Flag anything that looks misconfigured, missing, or suspicious.

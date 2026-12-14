@@ -8,4 +8,4 @@
 #      then: .venv-cli/bin/python scripts/check_cli_commands.py
 #   3. Fix every command it reports (the CLI changed under the prompts/skills),
 #      then commit the version bump and the fixes together.
-limacharlie==5.13.0
+limacharlie==5.18.0
