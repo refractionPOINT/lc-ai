@@ -270,7 +270,7 @@ hives:
 
           4. **Check integrity rules** and **exfil rules** if they exist (they are the
              `ext-integrity` and `ext-exfil` extension configs; skip one whose extension
-             is not subscribed):
+             is not subscribed; a not-found answer means no rules are configured, not an error):
              ```bash
              limacharlie extension config-get --name ext-integrity --oid <oid> --output yaml
              limacharlie extension config-get --name ext-exfil --oid <oid> --output yaml

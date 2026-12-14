@@ -34,7 +34,7 @@ families:
     coverage: initial
     scenarios: [hive-preserve-update, config-reconcile-preserve]
   - id: endpoint-supporting-services
-    cli_surfaces: [artifact, payload, yara, integrity, logging, exfil]
+    cli_surfaces: [artifact, payload, hive, extension]
     coverage: planned
     scenarios: []
   - id: cloud-security

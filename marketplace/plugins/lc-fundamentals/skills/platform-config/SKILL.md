@@ -217,7 +217,7 @@ limacharlie secret delete --key <name> --confirm --oid <oid>
 
 ## YARA Rules
 
-YARA rules live in the `yara` hive: one record per rule set, whose data is `{rule: "<YARA rule text>"}`. The `ext-yara` extension scans sensors with them, on demand or continuously through scanners. There is no `yara` CLI command; use the generic `hive` commands and `extension request`.
+YARA rules live in the `yara` hive: one record per rule set, whose data is `{rule: "<YARA rule text>"}`. The `ext-yara` extension scans sensors with them, on demand or continuously through scanners; on-demand scans are delivered through `ext-reliable-tasking`, so both extensions must be subscribed. There is no `yara` CLI command: use the generic `hive` commands, and `extension request` for scans. `scan` is ext-yara's only request action (ignore `list_rules`, `add_rule` or `remove_rule` if a help text lists them); rules change through the yara hive and scanners through `extension config-set`.
 
 ```bash
 # List YARA rule records
@@ -232,7 +232,7 @@ limacharlie hive set --hive-name yara --key <name> --input-file /tmp/rule.yaml -
 # Delete a YARA rule record
 limacharlie hive delete --hive-name yara --key <name> --confirm --oid <oid>
 
-# Scan one sensor on demand with one or more yara hive records (needs ext-yara subscribed)
+# Scan one sensor on demand with one or more yara hive records (needs ext-yara and ext-reliable-tasking subscribed)
 limacharlie extension request --name ext-yara --action scan --data '{"sid": "<sid>", "sources": ["<name>"]}' --oid <oid> --output yaml
 
 # Scan every sensor matching a selector instead (use sid or selector, not both)
@@ -242,7 +242,7 @@ limacharlie extension request --name ext-yara --action scan --data '{"selector":
 limacharlie extension config-get --name ext-yara --oid <oid> --output yaml
 ```
 
-Scan results arrive as detections and events from the sensors, not in the request's response.
+The scan response returns a `job_id`. Results are events, not detections (a detection appears only if a D&R rule matches them): `YARA_DETECTION` events on the scanned sensor, and `yara_hit`, `yara_scan_completed` and `yara_scan_failed` events carrying that `job_id` from the ext-yara extension's adapter. Search those events to read the outcome; no detection does not mean no hit.
 
 ## API Keys
 
