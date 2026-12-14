@@ -24,7 +24,7 @@ Hive provides a single CRUD API for all configuration records. Each record has a
 | `limacharlie fp` | `fp` |
 | `limacharlie lookup` | `lookup` |
 | `limacharlie secret` | `secret` |
-| `limacharlie yara` | `yara` |
+| (no shortcut: use `limacharlie hive list --hive-name yara`) | `yara` |
 | `limacharlie cloud-adapter` | **`cloud_sensor`** ← name mismatch |
 | `limacharlie external-adapter` | `external_adapter` |
 | `limacharlie playbook` | `playbook` |
@@ -217,33 +217,32 @@ limacharlie secret delete --key <name> --confirm --oid <oid>
 
 ## YARA Rules
 
-YARA in LimaCharlie has two concepts: **sources** (where rules come from) and **rules** (compiled rule sets).
+YARA rules live in the `yara` hive: one record per rule set, whose data is `{rule: "<YARA rule text>"}`. The `ext-yara` extension scans sensors with them, on demand or continuously through scanners. There is no `yara` CLI command; use the generic `hive` commands and `extension request`.
 
 ```bash
-# List YARA sources
-limacharlie yara sources-list --oid <oid> --output yaml
+# List YARA rule records
+limacharlie hive list --hive-name yara --oid <oid> --output yaml
 
-# Add a YARA source
-limacharlie yara source-add --name <name> --source-file /tmp/source.yaml --oid <oid> --output yaml
+# Get a YARA rule record
+limacharlie hive get --hive-name yara --key <name> --oid <oid> --output yaml
 
-# Get a YARA source
-limacharlie yara source-get --name <name> --oid <oid> --output yaml
+# Add or update a YARA rule record (file content: `rule: |` followed by the YARA text)
+limacharlie hive set --hive-name yara --key <name> --input-file /tmp/rule.yaml --enabled --oid <oid> --output yaml
 
-# Delete a YARA source
-limacharlie yara source-delete --name <name> --oid <oid>
+# Delete a YARA rule record
+limacharlie hive delete --hive-name yara --key <name> --confirm --oid <oid>
 
-# List compiled YARA rules
-limacharlie yara rules-list --oid <oid> --output yaml
+# Scan one sensor on demand with one or more yara hive records (needs ext-yara subscribed)
+limacharlie extension request --name ext-yara --action scan --data '{"sid": "<sid>", "sources": ["<name>"]}' --oid <oid> --output yaml
 
-# Add a YARA rule
-limacharlie yara rule-add --name <name> --sources-file /tmp/rule.yar --oid <oid> --output yaml
+# Scan every sensor matching a selector instead (use sid or selector, not both)
+limacharlie extension request --name ext-yara --action scan --data '{"selector": "plat == windows", "sources": ["<name>"], "yara_scan_ttl": 86400}' --oid <oid> --output yaml
 
-# Delete a YARA rule
-limacharlie yara rule-delete --name <name> --oid <oid>
-
-# Scan a sensor with a YARA rule
-limacharlie yara scan --sid <sid> --rule-file /tmp/rule.yar --oid <oid> --output yaml
+# Continuous scanners (which rules run on which sensors) are the ext-yara extension config
+limacharlie extension config-get --name ext-yara --oid <oid> --output yaml
 ```
+
+Scan results arrive as detections and events from the sensors, not in the request's response.
 
 ## API Keys
 
