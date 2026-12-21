@@ -177,7 +177,7 @@ When a D&R rule uses `op: lookup`, the value at `path` is looked up in the refer
 
 **Gotcha**: lookups return the metadata dict `{}` on match — if the key has no metadata, you get an empty dict. The match itself is the meaningful signal, not the returned value.
 
-**Gotcha**: the `.mtd` key name for `hive://lookup/my-list` is `.mtd.my_list` (hyphens become underscores).
+**Gotcha**: the metadata of `hive://lookup/my-list` is under the name `my-list` (hyphens are kept). Read it with `index`, as in `{{ (index .mtd "my-list").category }}`: a Go template cannot read a name with a hyphen after a dot. A wrong name renders as `<no value>`, not an error.
 
 ### Lookup Manager Extension
 

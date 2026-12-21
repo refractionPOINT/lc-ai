@@ -440,9 +440,11 @@ Suppression is the mechanism for frequency control. It is supported on **every r
 |-----------|--------|---------|
 | `.event.*` | Raw event payload | `{{ .event.FILE_PATH }}` |
 | `.routing.*` | Event routing metadata | `{{ .routing.hostname }}` |
-| `.mtd.*` | Metadata from lookup operators | `{{ .mtd.lcr___api_ip_geo.country.iso_code }}` |
+| `.mtd.*` | Metadata from lookup operators | `{{ (index .mtd "api_ip-geo").country.iso_code }}` |
 
-**Gotcha — metadata key naming**: the `.mtd` key name is derived from the resource name with special characters replaced by underscores. `lcr://api/ip-geo` becomes `.mtd.lcr___api_ip_geo`. `hive://lookup/my-list` becomes `.mtd.my_list`.
+**Gotcha — metadata key naming**: the name under `.mtd` is the resource name without its `lcr://` or `hive://lookup/` prefix, and with `/` replaced by `_`. Hyphens are kept: `lcr://api/ip-geo` becomes `api_ip-geo`, `hive://lookup/my-list` becomes `my-list`. A Go template cannot read a name with a hyphen after a dot, so use `index`: `{{ (index .mtd "my-list").category }}`. A name without a hyphen works after a dot: `{{ .mtd.my_list.category }}` for `hive://lookup/my_list`.
+
+**Gotcha — a wrong metadata name is silent**: a name or field that is not in the metadata renders as the constant text `<no value>`. The rule saves and runs, but that value drops out of the key, so a "once per user and country" rule reports once per user.
 
 **Gotcha — key is an AND**: all keys together form the uniqueness key. Missing a key component creates separate suppression buckets. Adding a constant string to keys (e.g., `'my-rule-name'`) prevents cross-rule suppression collisions.
 
@@ -496,7 +498,7 @@ respond:
       keys:
         - 'first-country'
         - '{{ .event.USER_NAME }}'
-        - '{{ .mtd.lcr___api_ip_geo.country.iso_code }}'
+        - '{{ (index .mtd "api_ip-geo").country.iso_code }}'
 ```
 
 **First time a threat-intel-matched hash appears on a host:**
@@ -518,7 +520,7 @@ respond:
       keys:
         - 'first-ti-hash'
         - '{{ .event.HASH }}'
-        - '{{ .mtd.threat_intel_hashes.category }}'
+        - '{{ (index .mtd "threat-intel-hashes").category }}'
 ```
 
 ## Cardinality Detection (Two-Rule Chaining)
@@ -884,7 +886,7 @@ FP Rules: `fp-[category]-[pattern]-[YYYYMMDD]` (e.g., `fp-suspicious-process-scc
 | IR mode limits D&R to 4 event types | When `ir` tag is applied: only `CODE_IDENTITY`, `DNS_REQUEST`, `NETWORK_CONNECTIONS`, `NEW_PROCESS` |
 | FP rules operate on detection output | Paths reference detection fields (`cat`, `detect/event/*`), not raw event fields |
 | Suppression key is an AND | All keys together form one uniqueness key — missing components create separate buckets |
-| `.mtd` key naming | Special chars replaced by underscores: `lcr://api/ip-geo` → `.mtd.lcr___api_ip_geo` |
+| `.mtd` key naming | Prefix dropped, `/` becomes `_`, hyphens kept: `lcr://api/ip-geo` → `{{ (index .mtd "api_ip-geo").country.iso_code }}`. A wrong name renders as `<no value>`, not an error |
 | Cardinality needs two rules | Dedup + count pattern requires chaining via `detection` target |
 | `wait` blocks sensor processing | Events queue during wait — use sparingly |
 | Suppression windows are fixed | Reset on expiry, not rolling/sliding |
