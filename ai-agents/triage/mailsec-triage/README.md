@@ -43,6 +43,7 @@ the playbook is intentionally grounded in the parsed message model and indexed e
 
 - The agent and both rules ship with `usr_mtd.enabled: false`.
 - `max_budget_usd: 0.50` is the AI Sessions-enforced per-run cap.
+- `task_budget_tokens: 200000` is the token budget the model is told. Without it, the budget is derived from `max_budget_usd`, and $0.50 is less than the agent reads before it starts working.
 - `max_turns: 20` and `ttl_seconds: 180` bound the run to the P3 three-minute target.
 - Both triggers share a 60-per-minute org-local suppression key.
 - Message and report triggers use distinct work identifiers and per-work-item debounce keys.
