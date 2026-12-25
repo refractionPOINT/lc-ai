@@ -182,6 +182,7 @@ hives:
         model: opus
         max_turns: 30
         max_budget_usd: 2.0
+        task_budget_tokens: 200000
         ttl_seconds: 1200
         one_shot: true
         permission_mode: bypassPermissions
